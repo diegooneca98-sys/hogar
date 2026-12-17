@@ -171,9 +171,8 @@ async function cargarRecibos() {
 /* ---------- lista genérica (compra / tareas) ---------- */
 async function verLista(tabla, titulo, placeholder) {
   $("#contenido").innerHTML = `<div class="tarjeta"><h2>${titulo}</h2>
-    <div class="add" id="f-add"><textarea id="nuevo" rows="1" placeholder="${placeholder}"
-      autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="true" enterkeyhint="done"
-      data-1p-ignore data-lpignore="true" data-form-type="other"></textarea><button type="button" id="b-add">Añadir</button></div>
+    <div class="add" id="f-add"><div id="nuevo" contenteditable="plaintext-only" role="textbox" aria-label="${placeholder}" data-ph="${placeholder}"
+      autocorrect="on" autocapitalize="sentences" spellcheck="true" enterkeyhint="done" inputmode="text"></div><button type="button" id="b-add">Añadir</button></div>
     ${tabla === "tareas" ? `<div class="fecha-bar"><label class="mini">📅 Para el día <input type="date" id="f-fecha" min="${hoyISO()}"></label>
       <button type="button" class="mini" id="b-rep">🔁 <span id="rep-txt">No se repite</span></button>
       <span class="sug-tit">opcional: no saldrá en la lista hasta ese día</span></div>${HTML_REP}` : ""}
@@ -253,7 +252,11 @@ async function verLista(tabla, titulo, placeholder) {
     if (tabla === "tareas") { $("#f-fecha").value = ""; repNuevo = null; $("#rep-txt").textContent = "No se repite"; }
     sugs = null; pintar(); $("#nuevo").focus();
   };
+  // Campo editable (no input/textarea) para que Safari en iPhone no ofrezca tarjetas ni contactos.
+  const campo = $("#nuevo");
+  Object.defineProperty(campo, "value", { get: () => campo.textContent, set: v => { campo.textContent = v; } });
   $("#nuevo").oninput = async () => {
+    if (!campo.textContent) campo.innerHTML = "";
     const q = sinTildes($("#nuevo").value.trim());
     if (!q) { $("#sugerencias").innerHTML = ""; return; }
     const ya = new Set(pendientes.map(x => sinTildes(x.texto)));
